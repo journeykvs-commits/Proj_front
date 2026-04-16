@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Mood Wall</title>
+<style>
+:root {
+--primary: #6366f1;
+--bg: #f8fafc;
+--card: #ffffff;
+}
+
+body { 
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+background-color: var(--bg); 
+margin: 0; 
+display: flex; 
+flex-direction: column; 
+align-items: center; 
+color: #334155;
+}
+
+.container { width: 90%; max-width: 600px; margin-top: 50px; }
+
+.header { text-align: center; margin-bottom: 30px; }
+.header h1 { color: var(--primary); font-size: 2.5rem; margin-bottom: 5px; }
+.header p { color: #64748b; }
+
+.input-section {
+background: var(--card);
+padding: 20px;
+border-radius: 15px;
+box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+display: flex;
+gap: 10px;
+margin-bottom: 40px;
+}
+
+input {
+flex: 1;
+padding: 12px 15px;
+border: 2px solid #e2e8f0;
+border-radius: 10px;
+outline: none;
+transition: border 0.3s;
+}
+
+input:focus { border-color: var(--primary); }
+
+button {
+background: var(--primary);
+color: white;
+border: none;
+padding: 12px 25px;
+border-radius: 10px;
+font-weight: bold;
+cursor: pointer;
+transition: transform 0.2s, background 0.3s;
+}
+
+button:hover { background: #4f46e5; transform: translateY(-2px); }
+
+.wall { display: flex; flex-direction: column; gap: 15px; }
+
+.post-card {
+background: var(--card);
+padding: 20px;
+border-radius: 12px;
+box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+border-left: 5px solid var(--primary);
+animation: fadeIn 0.5s ease;
+}
+
+.mood-badge {
+display: inline-block;
+margin-top: 10px;
+padding: 4px 12px;
+border-radius: 20px;
+font-size: 0.85rem;
+background: #f1f5f9;
+font-weight: 600;
+}
+
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<div class="header">
+<h1>Mood Wall 🧠</h1>
+<p>Post your thoughts and watch the AI guess your mood.</p>
+</div>
+
+<div class="input-section">
+<input type="text" id="userInput" placeholder="How are you feeling today?">
+<button onclick="submitPost()">Post</button>
+</div>
+
+<div id="wall" class="wall">
+</div>
+</div>
+
+<script>
+// Replace this with your Render URL
+const API_BASE = "https://mood-wall-api.onrender.com";
+
+async function fetchPosts() {
+try {
+const response = await fetch(`${API_BASE}/messages`);
+const posts = await response.json();
+const wall = document.getElementById('wall');
+wall.innerHTML = posts.map(post => `
+<div class="post-card">
+<div>${post.text}</div>
+<div class="mood-badge">AI Mood: ${post.mood}</div>
+</div>
+`).join('');
+} catch (err) {
+console.error("Failed to fetch posts", err);
+}
+}
+
+async function submitPost() {
+const input = document.getElementById('userInput');
+const text = input.value;
+if (!text) return;
+
+await fetch(`${API_BASE}/add`, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ msg: text })
+});
+
+input.value = '';
+fetchPosts(); // Refresh wall
+}
+
+// Initial load
+fetchPosts();
+</script>
+
+</body>
+</html>
